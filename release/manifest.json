@@ -1,0 +1,13 @@
+{
+ "chain": "3eefbb8de3c877ca",
+ "compiler": "uam110-sw8-bnxA",
+ "passes": "negabs,sel,earlyz,twice,vsdrop,swapsel,revz,bones,texelpart,halftexel,oneway,logtop,handle,dark",
+ "darkBits": 1006632960,
+ "shaders": 1385,
+ "program": {
+  "file": "UnleashedRecomp.nro",
+  "sha256": "2b6e59fe63d173e7c1faa6ad3955aad41c706660993dffdbc6af7f5818ba8f76",
+  "size": 75871955,
+  "version": "2.0.0"
+ }
+}

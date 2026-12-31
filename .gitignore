@@ -1,0 +1,15 @@
+# unleashed-nx-installer: the program and test outputs (game data never belongs here)
+.claude/
+__pycache__/
+*.log
+node_modules/
+wasm/src/*/build/
+out/
+*.lz4b
+*.hevc
+*.adxo
+*.zip
+*.dksh
+unleashed_shaders.bin
+# Pyodide's standard library: the page loads it
+!vendor/pyodide/python_stdlib.zip

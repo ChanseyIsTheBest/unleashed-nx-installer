@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unleashed Recompiled for Switch: web installer</title>
+  <meta name="description" content="Makes the game folder of Unleashed Recompiled for the Nintendo Switch from your own copy of the game, in your browser.">
+  <link rel="icon" type="image/jpeg" href="./icon.jpg">
+  <style>
+    /* the renut ultimate installer's style, in this game's colours */
+    :root { color-scheme: dark; --bg: #07132b; --panel: rgba(20, 28, 52, .86); --inset: rgba(6, 10, 24, .8); --text: #eef2ff;
+      --muted: #aab4d4; --accent: #ffd23f; --sky: #4db4ff; --primary: #1c6fe8; --good: #5fd27f; --bad: #ff6b6b;
+      --line: rgba(255, 255, 255, .12); }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+      font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(60% 45% at 85% 10%, rgba(255, 210, 63, .14), transparent 70%),
+                  radial-gradient(70% 55% at 10% 20%, rgba(106, 168, 255, .24), transparent 70%), var(--bg); }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 16px; display: flex; flex-direction: column; gap: 14px; }
+    header { text-align: center; }
+    h1 { font-size: 2.2rem; font-weight: 900; margin: 0 0 12px; overflow-wrap: anywhere; }
+    h1 span { color: var(--accent); }
+    .icon { display: block; width: 128px; height: 128px; margin: 0 auto 14px; border-radius: 22px; object-fit: cover;
+      border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
+    .lead { color: var(--muted); margin: 0 auto; max-width: 680px; }
+    .version { display: inline-block; margin-top: 10px; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px;
+      color: var(--accent); font-size: .85rem; font-weight: 700; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+    h2 { font-size: 1.1em; margin: 0 0 10px; }
+    button, label.button { display: inline-block; background: #1b2b52; color: #fff; border: 1px solid #34508a; border-radius: 10px;
+      padding: .5em 1.05em; font: inherit; font-weight: 700; cursor: pointer; margin: 0 6px 6px 0; }
+    button.primary:not(:disabled) { background: var(--primary); border-color: #6f95f0; }
+    button:disabled { background: #111a30; border-color: #111a30; color: #5b6890; cursor: default; }
+    input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .chosen { color: var(--muted); margin-top: 8px; }
+    .detected { margin-top: 12px; background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+      word-break: break-word; }
+    .detected.good { border-color: var(--good); color: var(--good); }
+    .detected.bad { border-color: var(--bad); color: var(--bad); }
+    .made { margin: 0 0 10px; padding-left: 20px; color: var(--muted); }
+    .made li { margin: 4px 0; }
+    progress { width: 100%; height: 12px; margin-top: 12px; accent-color: var(--sky); }
+    #log { font: 13px/1.45 ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; max-height: 14em; overflow: auto;
+      margin-top: 8px; }
+    .error { color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    td, th { padding: 5px 8px 5px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
+    td:last-child { color: var(--muted); }
+    tr.good td:last-child { color: var(--good); }
+    tr.bad td:last-child { color: var(--bad); }
+    .sizes { font-size: 1.05rem; margin: 6px 0 12px; }
+    .sizes strong { color: var(--accent); }
+    .warning { color: var(--accent); }
+    fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+    legend { padding: 0; font-weight: 700; margin-bottom: 4px; }
+    .choice { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0; color: var(--muted); }
+    .choice input { margin-top: 5px; }
+    ol { margin: 0; padding-left: 20px; }
+    code { overflow-wrap: anywhere; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
+    .note { color: var(--muted); font-size: .92rem; margin: 10px 0 0; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="icon" src="./icon.jpg" width="128" height="128" alt="">
+    <h1>Unleashed Recompiled <span>for Switch</span></h1>
+    <p class="lead">Makes the game folder for your SD card from <strong>your own copy</strong> of Sonic Unleashed for the Xbox 360.
+      Everything happens in <strong>this browser</strong>: no file of yours is sent anywhere.</p>
+    <span class="version" id="version"></span>
+  </header>
+
+  <section>
+    <h2>1. Your game</h2>
+    <label class="button" for="folder">Choose a folder</label>
+    <label class="button" for="files">Choose files</label>
+    <button id="clear" type="button" hidden>Start over</button>
+    <input id="folder" type="file" webkitdirectory>
+    <input id="files" type="file" multiple>
+    <p class="note">The game, its title update and the adventure packs: as a disc image (<code>.iso</code>), as Xbox 360 packages, or as folders of extracted files.
+      One folder that has them all is enough; otherwise choose one after the other. The game and the update are needed.</p>
+    <table id="parts"></table>
+    <div id="notes"></div>
+    <progress id="check-bar" max="1" value="0" hidden></progress>
+    <div class="detected" id="checked" hidden></div>
+  </section>
+
+  <section>
+    <h2>2. What to make</h2>
+    <p class="sizes" id="sizes">Choose your game first.</p>
+    <div class="detected bad" id="no-movies" hidden></div>
+    <ul class="made">
+      <li><strong>Movies as H.265, their sound as Opus</strong>: about 40 % of their size. Sound in 5.1 becomes stereo, mixed as the Switch version mixes it. <span id="movies-note">Needs this computer's video hardware; checking...</span></li>
+      <li><strong>Music and voices as Opus</strong>: about a third of their size.</li>
+      <li><strong>Two empty files, packed</strong>: two adventure packs have a file of 210 and 315 MB with nothing but zeros in it. Nothing is lost.</li>
+    </ul>
+    <p><strong>The original movies, sounds and empty files are not in the result</strong>, only these smaller ones. Keep your own copy of the game.</p>
+    <fieldset>
+      <legend>Shaders</legend>
+      <p class="note" style="margin: 0 0 6px">The game's shaders are made for the Switch here, from your files. One that is not in the set is made by the Switch when it first appears, which
+        can be a short stop in the game.</p>
+      <label class="choice"><input type="radio" name="level" value="normal" checked>
+        <span>Normal (recommended): all that the game's own lists and recorded play lead to. <span data-level="normal"></span></span></label>
+      <label class="choice"><input type="radio" name="level" value="more">
+        <span>More: also what the shader predictor finds likely. <span data-level="more"></span></span></label>
+      <label class="choice"><input type="radio" name="level" value="most">
+        <span>Most: also its unlikely guesses, and the forms for lamps that are off. Takes about three times as long, and 45 MB more of the Switch's memory.
+          <span data-level="most"></span></span></label>
+    </fieldset>
+    <p class="note">The game's archives stay exactly as they are, and so does every other file.</p>
+  </section>
+
+  <section>
+    <h2>3. Make it</h2>
+    <button id="to-folder" class="primary" type="button" disabled>Write to the SD card or a folder</button>
+    <button id="to-zip" type="button" disabled>Make a zip</button>
+    <button id="stop" type="button" hidden>Stop</button>
+    <p class="note" id="folder-note">Choose the SD card itself: the files go to <code>switch/UnleashedRecomp</code> on it. Settings and saved games that are there stay as they are. If it
+      is interrupted, choose the same folder again: the copied files that are right are kept, the movies and sounds are made once more.</p>
+    <p class="note">The movies take the most time. On the PC this page was tested on everything took 16 minutes, and 40 with other work running. Keep the page open meanwhile.</p>
+    <div id="bars" hidden>
+      <p class="note" id="files-text">Files</p>
+      <progress id="files-bar" max="1" value="0"></progress>
+      <p class="note" id="shaders-text">Shaders</p>
+      <progress id="shaders-bar" max="1" value="0"></progress>
+    </div>
+    <div class="detected" id="result" hidden></div>
+    <div id="log" role="log" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>4. Start it</h2>
+    <ol>
+      <li>From a zip: extract it to the root of the SD card. It makes <code>switch/UnleashedRecomp</code>.</li>
+      <li id="program-step">The program and <code>unleashed_shaders.bin</code> belong together: always copy both.</li>
+      <li>Start it as an application, not from the album (there a program gets too little memory): in <strong>Sphaira</strong>, find the program, press X for
+        Options, choose <strong>Install Forwarder</strong> with a 39-bit address space, and start the game from the Home Screen.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>GPL-3.0. Unleashed Recompiled is by hedge-dev, its Switch port by NaGaa95, ChanseyIsTheBest and others (<a href="https://github.com/ChanseyIsTheBest/UnleashedRecomp-NX/tree/2.0.0">source code</a>); this page comes from the renut ultimate installer. Everyone and
+      everything in it: <a href="./NOTICES.md">NOTICES.md</a>.</p>
+    <p>Not made by, or connected with, SEGA. You need your own copy of the game.</p>
+  </footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
