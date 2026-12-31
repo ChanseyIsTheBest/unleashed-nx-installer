@@ -93,11 +93,18 @@
     <p class="sizes" id="sizes">Choose your game first.</p>
     <div class="detected bad" id="no-movies" hidden></div>
     <ul class="made">
-      <li><strong>Movies as H.265, their sound as Opus</strong>: about 40 % of their size. Sound in 5.1 becomes stereo, mixed as the Switch version mixes it. <span id="movies-note">Needs this computer's video hardware; checking...</span></li>
       <li><strong>Music and voices as Opus</strong>: about a third of their size.</li>
       <li><strong>Two empty files, packed</strong>: two adventure packs have a file of 210 and 315 MB with nothing but zeros in it. Nothing is lost.</li>
     </ul>
-    <p><strong>The original movies, sounds and empty files are not in the result</strong>, only these smaller ones. Keep your own copy of the game.</p>
+    <p><strong id="not-in-it">The original movies, sounds and empty files are not in the result</strong>, only these smaller ones. Keep your own copy of the game.</p>
+    <fieldset>
+      <legend>Movies</legend>
+      <label class="choice"><input type="radio" name="movies" value="small" checked>
+        <span>Make them smaller (recommended): H.265, their sound as Opus, about 40 % of their size. Sound in 5.1 becomes stereo, mixed as the Switch version mixes it.
+          <span id="movies-note">Needs this computer's video hardware; checking...</span></span></label>
+      <label class="choice"><input type="radio" name="movies" value="keep">
+        <span>Keep the original movies: copied as they are, nothing is re-encoded. Quicker to make, and about 1.4 GB more on the SD card.</span></label>
+    </fieldset>
     <fieldset>
       <legend>Shaders</legend>
       <p class="note" style="margin: 0 0 6px">The game's shaders are made for the Switch here, from your files. One that is not in the set is made by the Switch when it first appears, which

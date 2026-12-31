@@ -1,6 +1,6 @@
 // The page in a real Chrome (headless, with a profile of its own), driven through its debugging port: files chosen, options set, the folder or the zip made.
 //   node test/unleashed/browser_run.mjs --profile=<scratch folder> [--folder=<game folder>] [--files=<a;b>] [--to=folder|zip|none] [--down=<folder for the zip>]
-//     [--only=<regular expression of the files the page is to know>] [--level=more] [--no-hevc] [--break-hevc[=n]] [--stop=<s>] [--shot=<png>] [--quota=<bytes>]
+//     [--only=<regular expression of the files the page is to know>] [--level=more] [--movies=keep] [--no-hevc] [--break-hevc[=n]] [--stop=<s>] [--shot=<png>] [--quota=<bytes>]
 //     [--cores=<n>] [--memory=<GB the browser says>] [--most=<MB>] [--trace] [--port=8765] [--chrome=<chrome.exe>]
 // A watcher adds up the private memory of this Chrome's processes, says where its peak was, and ends that Chrome when it has more than --most (2500), or when the PC has
 // less than 4 GB left to give. --trace: also each time it has changed by 150 MB.
@@ -115,6 +115,7 @@ if (option('files')) await choose('#files', option('files').split(';').map((f) =
 const working = () => page('({ check: document.getElementById("check-bar").hidden, stop: document.getElementById("stop").hidden, checked: document.getElementById("checked").innerText })');
 for (let quiet = 0; quiet < 12;) { await wait(250); const w = await working(); quiet = w.check && !/^(Looking|Checking)/.test(w.checked) ? quiet + 1 : 0; if (quiet > 1 && !(await page('document.getElementById("to-folder").disabled'))) break; }
 console.log(`${time()} ${await text('checked')}\n${await text('parts')}\n${await text('notes')}`);
+if (option('movies')) await page(`document.querySelector('input[name=movies][value=${option('movies')}]').click()`);
 if (option('level')) await page(`document.querySelector('input[name=level][value=${option('level')}]').click()`);
 console.log(`${time()} ${await text('sizes')}\n${await text('movies-note')}`);
 if (await text('no-movies')) console.log(`no movies: ${await text('no-movies')}`);

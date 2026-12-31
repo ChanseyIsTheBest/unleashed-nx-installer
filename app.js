@@ -31,15 +31,17 @@ const count = (n) => `${n.toLocaleString('en')} ${n === 1 ? 'file' : 'files'}`, 
 const log = (text, className) => { line($('log'), text, className); $('log').scrollTop = $('log').scrollHeight; };
 const show = (box, kind, text) => { box.hidden = !text; box.className = `detected ${kind}`; box.textContent = text; };
 
-const options = () => ({ level: document.querySelector('input[name=level]:checked').value });
+const options = () => ({ level: document.querySelector('input[name=level]:checked').value, movies: document.querySelector('input[name=movies]:checked').value });
 
 function update() {
   const busy = state === 'working';
-  for (const id of ['to-folder', 'to-zip']) $(id).disabled = state !== 'ready' || !movies;
+  for (const id of ['to-folder', 'to-zip']) $(id).disabled = state !== 'ready' || (options().movies !== 'keep' && !movies);
   $('stop').hidden = !busy;
   $('clear').hidden = !chosen.length;
   $('clear').disabled = busy;
   for (const el of document.querySelectorAll('input')) el.disabled = busy;
+  if (movies === false) document.querySelector('input[name=movies][value=small]').disabled = true;
+  $('not-in-it').textContent = options().movies === 'keep' ? 'The original sounds and empty files are not in the result' : 'The original movies, sounds and empty files are not in the result';
   if (parts.length) {
     const { before, after } = estimate(parts.flatMap((p) => p.files), options());
     $('sizes').innerHTML = '';
@@ -209,6 +211,7 @@ async function make(message, transfer, place, onStart = null) {
         .map(([k, name]) => `${name}: ${gb(result.made[k].before)} to ${gb(result.made[k].after)} (${count(result.made[k].files)}).`);
       over('good', [
         `Finished in ${span(performance.now() - began)}. ${gb(result.before)} of game files became ${gb(result.after)} in ${place}.`,
+        ...(result.originals.files ? [`Movies: the originals, copied as they are: ${gb(result.originals.bytes)} (${count(result.originals.files)}).${result.originals.replaced ? ` ${count(result.originals.replaced)} that this installer had made smaller earlier ${result.originals.replaced === 1 ? 'is' : 'are'} gone from the folder.` : ''}`] : []),
         ...kinds,
         `Shaders: ${result.shaders.shaders}, in ${result.shaders.variants.toLocaleString('en')} forms${result.shaders.failed.length ? `; ${result.shaders.failed.length} could not be compiled here, the Switch makes them itself` : ''}.`,
         ...(result.kept ? [`${result.kept} files were there already and right.`] : []),
@@ -287,10 +290,10 @@ if (!window.showDirectoryPicker) {
 }
 canEncodeHevc().then((can) => {
   movies = can;
-  $('movies-note').textContent = can ? 'This computer\'s video hardware makes them.' : '';
-  show($('no-movies'), 'bad', can ? '' : 'This browser cannot make the movies here, so this page cannot make the game folder. It needs a current Chrome or Edge on a computer whose ' +
+  $('movies-note').textContent = can ? 'This computer\'s video hardware makes them.' : 'Not possible here.';
+  show($('no-movies'), '', can ? '' : 'This browser cannot make the movies smaller here, so the original movies are copied. Smaller ones need a current Chrome or Edge on a computer whose ' +
     'graphics chip encodes H.265 (most since about 2016), with its driver installed.');
-  if (!can) $('folder-note').hidden = true;
+  if (!can) document.querySelector('input[name=movies][value=keep]').checked = true;
   update();
 });
 manifest.then((m) => {

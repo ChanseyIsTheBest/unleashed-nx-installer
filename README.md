@@ -13,7 +13,8 @@ the game is in this repository.
   `docs/SWITCH-DEKO3D.md`).
 - **Movies** become H.265 (`NAME.sfd.hevc.lz4b`; needs the browser's hardware encoder, Chrome or Edge) with their sound as Opus in stereo (5.1 folded as the port folds it),
   **music and voices** Opus (`NAME.csb.adxo`, `NAME.cpk.adxo`), and the two files of zeros in the packs `NAME.dmy.lz4b`. The formats are the port's own (`tools/media`, `UnleashedRecomp/media`). The result has the smaller files only, never the
-  originals beside them, and there is no choice about it: about 7.4 GB from a game of 9.9 GB with all packs. The player keeps their own copy of the game. When one file
+  originals beside them: about 7.4 GB from a game of 9.9 GB with all packs. The movies alone can be kept as they are ("Keep the original movies": copied, 1.4 GB more; a
+  smaller one from an earlier run then goes from the folder, for the game would play that). A browser without an H.265 encoder can only do that. The player keeps their own copy of the game. When one file
   cannot be converted, the run ends with its name, and nothing counts as finished. The game's archives are never touched, nor the 150 sound files that hold no ADX.
 - **Output**: straight to a folder (Chrome, Edge) or a zip (every browser). A file is there whole or not at all; until everything is, `INSTALL-NOT-FINISHED.txt` lies in the
   folder, and the files that tell the port that the game is there come last. Choosing the same folder again keeps the copied files that are right and makes the converted

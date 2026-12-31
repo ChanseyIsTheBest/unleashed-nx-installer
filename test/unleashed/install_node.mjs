@@ -1,7 +1,7 @@
 // The whole install in Node with a part of the game's files: lib/ur_sources.js, ur_install.js, ur_convert.js, ur_target.js. The H.265 encoder is ffmpeg, and the shader
 // file is a given one (--shaders=, or a few bytes): test/unleashed/shader_file_node.mjs makes the real one.
 //   node test/unleashed/install_node.mjs <game folder> <out folder> [--only=<regular expression of the files to take>] [--fail=<path>[*n]] [--full=<bytes>] [--damage=<path>]
-//     [--stop=<ms>] [--shaders=<file>] [--packs=N] [--workers=N]
+//     [--stop=<ms>] [--shaders=<file>] [--packs=N] [--workers=N] [--movies=keep]
 // --fail: converting this file fails (*1: the first time only). Afterwards no original of a converted kind may be in the folder, whatever happened.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,7 +48,7 @@ const stop = new AbortController(), t = Date.now();
 if (option('stop', 0) > 0) setTimeout(() => stop.abort(new Error('stopped')), Number(option('stop', 0)));
 const bad = process.argv.includes('--uncheck') ? [] : await checkParts({ parts, pool: files, signal: stop.signal }).catch((e) => [{ path: 'stopped', what: e.message }]);
 console.log(`checked in ${((Date.now() - t) / 1000).toFixed(1)} s:`, bad.length ? bad : 'all right');
-const options = { level: 'normal' };
+const options = { level: 'normal', movies: option('movies', 'small') };
 const about = estimate(parts.flatMap((p) => p.files), options);
 console.log(`expected: ${(about.before / 1e6).toFixed(1)} -> ${(about.after / 1e6).toFixed(1)} MB (shaders and the patched program counted as whole)`);
 fs.mkdirSync(to, { recursive: true });
