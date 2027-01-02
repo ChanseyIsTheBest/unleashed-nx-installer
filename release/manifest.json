@@ -6,8 +6,8 @@
  "shaders": 1385,
  "program": {
   "file": "UnleashedRecomp.nro",
-  "sha256": "2b6e59fe63d173e7c1faa6ad3955aad41c706660993dffdbc6af7f5818ba8f76",
-  "size": 75871955,
-  "version": "2.0.0"
+  "sha256": "1f6790a8668748cb7f40ee378c7e11ac2d2a447d0a42cf9a88c36ba4b4807b13",
+  "size": 78153427,
+  "version": "2.0.1"
  }
 }
